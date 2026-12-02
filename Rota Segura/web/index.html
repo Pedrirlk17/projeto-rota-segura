@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rota Segura – transporte escolar em tempo real</title>
+<meta name="theme-color" content="#08172E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap">
+<style>
+:root{--fd:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--fb:'Figtree','Segoe UI',system-ui,sans-serif;--navy:#08172E;--bg:#EDF1F7;--bg2:#F4F7FB;--card:#fff;--ink:#0B1B33;--mut:#53647F;--line:#D5DEEA;--soft:#E1E9F5;--pri:#0E2A5C;--ptx:#0E2A5C;--onpri:#fff;--acc:#FFC21A;--warn:#FFF3CC;--okt:#0B6B4B;--bad:#C0261D;--sh:0 1px 2px rgba(11,27,51,.06),0 10px 28px -12px rgba(11,27,51,.25);--glow:rgba(14,42,92,.45);color-scheme:light}
+[data-theme=dark]{--bg:#070D19;--bg2:#0D1627;--card:#111C31;--ink:#E8EEFA;--mut:#9DAECB;--line:#24344F;--soft:#1A2A47;--pri:#2F6FE4;--ptx:#8FB6FF;--warn:#2A2410;--okt:#5BE0A8;--bad:#FF8A80;--sh:0 1px 2px rgba(0,0,0,.4),0 12px 30px -12px rgba(0,0,0,.7);--glow:rgba(47,111,228,.55);color-scheme:dark}
+[data-accent=green]{--pri:#0A6B4F;--ptx:#0A6B4F;--glow:rgba(10,107,79,.45)}[data-theme=dark][data-accent=green]{--pri:#12A06F;--ptx:#5BE0A8}
+[data-accent=violet]{--pri:#4B2FBF;--ptx:#4B2FBF;--glow:rgba(75,47,191,.45)}[data-theme=dark][data-accent=violet]{--pri:#7C5CFF;--ptx:#B7A6FF}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg)}a{color:var(--ptx)}
+.p{font:16px/1.55 var(--fb);color:var(--ink);background:var(--bg);display:flex;flex-direction:column;min-height:100vh;transition:background .3s,color .3s}
+[data-fs=l] .p{zoom:1.12}[data-fs=xl] .p{zoom:1.25}
+.p>main{flex:1;display:flex;flex-direction:column}
+h1,h2,h3,.h2,.lg,.bt{font-family:var(--fd)}
+.nv{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nv>div{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.nv nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.nv a{position:relative;text-decoration:none;font-weight:600;padding:8px 12px;color:var(--mut);transition:color .2s,transform .2s,box-shadow .2s}
+.nv a::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:3px;border-radius:3px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.nv a:hover{color:var(--ink)}.nv a:hover::after,.nv a[aria-current=page]::after{transform:scaleX(1)}.nv a[aria-current=page]{color:var(--ink)}
+.nv a.cta,.nv a.cta[aria-current=page]{background:var(--acc);color:#0B1B33;border-radius:999px;padding:9px 20px;margin:0 6px}
+.nv a.cta::after{display:none}.nv a.cta:hover{transform:translateY(-2px);box-shadow:0 8px 18px -6px rgba(255,194,26,.8)}
+.nv a.lg{display:flex;align-items:center;gap:10px;font:800 23px var(--fd);color:var(--ink);letter-spacing:-.02em;padding:0}.nv a.lg::after{display:none}
+.lg::before{content:"";width:30px;height:30px;border-radius:10px;background:radial-gradient(circle,#0B1B33 0 26%,transparent 28%),var(--acc);box-shadow:inset 0 0 0 3px rgba(11,27,51,.15);transition:transform .45s}.lg:hover::before{transform:rotate(180deg) scale(1.1)}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .25s,background .2s}
+.ib:hover{background:var(--soft);transform:translateY(-2px) rotate(-10deg)}.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib .su{display:none}[data-theme=dark] .ib .su{display:block}[data-theme=dark] .ib .mo{display:none}
+.w{max-width:1200px;margin:0 auto;padding:0 24px;width:100%}.sc{padding:84px 0}
+.h2{margin:0 0 12px;font:800 clamp(28px,4vw,42px)/1.1 var(--fd);letter-spacing:-.025em}
+.gd{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.hd{position:relative;overflow:hidden;background:radial-gradient(900px 360px at 90% -20%,rgba(47,111,228,.5),transparent 60%),linear-gradient(160deg,#07142A,#0B2A57);color:#fff;padding:48px 0 104px}
+.hd::before,.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.11) 1px,transparent 1.6px);background-size:22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 90%);mask-image:linear-gradient(#000,transparent 90%);pointer-events:none}
+.hd>.w{position:relative}.hd h1{margin:0;font:800 clamp(28px,4vw,42px)/1.1 var(--fd);letter-spacing:-.025em}.hd p{margin:8px 0 0;color:#B9C8E2;font-size:18px}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:24px;align-items:start;margin-top:-68px;padding-bottom:48px;position:relative}
+.cl{display:flex;flex-direction:column;gap:24px;min-width:0}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:14px;min-width:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s,background .3s}
+.cd:hover{transform:translateY(-4px);border-color:var(--ptx);box-shadow:0 18px 40px -16px var(--glow)}
+form.cd:hover,#sec:hover,.menu:hover{transform:none;border-color:var(--line);box-shadow:var(--sh)}
+.t{display:flex;align-items:center;gap:8px;margin:0;font:700 15px var(--fd);color:var(--ptx)}.t::before{content:"";width:18px;height:5px;border-radius:5px;background:var(--acc)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.f{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+.f input,.f select,.f textarea{height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:16px var(--fb);background:var(--bg2);color:var(--ink);width:100%;transition:border-color .2s,box-shadow .2s,background .2s}
+.f textarea{height:auto;min-height:96px;padding:12px 14px;resize:vertical}
+.f input:hover,.f select:hover,.f textarea:hover,.ph:hover{border-color:var(--ptx)}
+.f input:focus,.f select:focus,.f textarea:focus,.ph:focus-within{outline:0;border-color:var(--ptx);box-shadow:0 0 0 4px color-mix(in srgb,var(--ptx) 22%,transparent);background:var(--card)}
+.f.bad input,.f.bad select,.f.bad textarea,.f.bad .ph{border-color:var(--bad)}.fe{color:var(--bad);font-size:13px;font-weight:600}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 28px;border:2px solid transparent;border-radius:999px;background:var(--acc);color:#0B1B33;font:700 16px var(--fd);cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s,color .2s}
+.bt:hover{transform:translateY(-3px);box-shadow:0 12px 22px -10px rgba(255,194,26,.9)}.bt:active{transform:scale(.97)}
+.bt[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.bp{background:var(--pri);color:var(--onpri)}.bp:hover{box-shadow:0 12px 22px -10px var(--glow)}
+.bo{background:transparent;border-color:var(--pri);color:var(--ptx)}.bo:hover{background:var(--pri);color:var(--onpri);box-shadow:0 12px 22px -10px var(--glow)}
+.bw{background:transparent;border-color:rgba(255,255,255,.7);color:#fff}.bw:hover{background:#fff;color:#0B1B33;box-shadow:none}
+.bs{height:40px;padding:0 18px;font-size:15px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.r{display:flex;justify-content:space-between;gap:12px}.r span:first-child{color:var(--mut)}.r span:last-child{font-weight:600;text-align:right}
+.st{display:flex;gap:12px;align-items:center;transition:transform .2s}.st:hover{transform:translateX(5px)}
+.st>b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pri);color:var(--onpri);display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .2s}.st:hover>b{transform:scale(1.12)}
+.st>b.cur{background:var(--acc);color:#0B1B33;box-shadow:0 0 0 5px rgba(255,194,26,.3);animation:pls 2s infinite}
+.st>b.todo{background:var(--card);color:var(--mut);border:2px solid var(--line)}
+.tm{color:var(--mut);font-weight:600}
+.pill{padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--ptx);font-weight:700;font-size:13px;white-space:nowrap;transition:transform .2s}.pill:hover{transform:scale(1.06)}.pill.y{background:var(--acc);color:#0B1B33}
+.ph{display:flex;align-items:center;gap:8px;height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg2);padding-left:14px;font-weight:600;transition:border-color .2s,box-shadow .2s,background .2s}
+.ph input{border:0!important;border-radius:0;height:44px;padding:0 14px 0 0;flex:1;min-width:0;outline:0!important;background:transparent!important;box-shadow:none!important}
+.mi{height:46px;border:0;background:var(--bg2);border-radius:12px;text-align:left;padding:0 16px;font:600 16px var(--fb);color:var(--ink);cursor:pointer;display:flex;align-items:center;text-decoration:none;width:100%;transition:padding .2s,background .2s}
+.mi:hover{background:var(--soft);padding-left:24px}.mi.ok{background:var(--soft)}.menu{display:flex;flex-direction:column;gap:6px;max-width:360px}
+.lb text{font:600 11px var(--fb);fill:#0B1B33;paint-order:stroke;stroke:#EEF2F8;stroke-width:3px}
+.ban{padding:12px 16px;border-radius:14px;font-weight:600}.ban.ok{background:rgba(14,159,110,.15);color:var(--okt)}.ban.er{background:rgba(220,38,38,.13);color:var(--bad)}.ban.in{background:var(--warn);color:var(--ink)}
+.demo{border:2px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mut);background:var(--bg2)}.demo button{font:inherit;color:var(--ptx);font-weight:700;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.ft{background:var(--navy);color:#B9C8E2;padding:28px 24px;text-align:center;font-size:15px}.ft a,.lk{color:#fff}.lk{background:none;border:0;font:inherit;text-decoration:underline;cursor:pointer;padding:0}.lk:hover{color:var(--acc)}
+.lead{margin:0 0 40px;font-size:18px;color:var(--mut);max-width:60ch}
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(900px 420px at 88% -10%,rgba(47,111,228,.55),transparent 60%),radial-gradient(500px 300px at 0 110%,rgba(255,194,26,.18),transparent 60%),linear-gradient(160deg,#07142A,#0B2A57)}
+.hero .c1,.hero .c2{display:none}
+.hh{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:56px;align-items:center;padding-top:88px;padding-bottom:88px}
+.hc{display:flex;flex-direction:column;gap:22px;animation:up .7s backwards}.hc h1{margin:0;font:800 clamp(38px,5.4vw,64px)/1.04 var(--fd);letter-spacing:-.03em}.hp{margin:0;font-size:19px;color:#C4D2EA;max-width:520px}.hb{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.tag{align-self:flex-start;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-weight:600;color:var(--acc)}
+.chk{display:flex;gap:12px;align-items:center;font-weight:600;font-size:17px}.chk>span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center}
+.rc{background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 60px -24px rgba(0,0,0,.6);transform:rotate(1.5deg);transition:transform .4s;animation:up .7s .15s backwards}
+.rc:hover{transform:rotate(0) translateY(-8px)}.rh{display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 18px var(--fd)}
+.rl{position:relative;padding-left:38px}.rl::before{content:"";position:absolute;left:11px;top:14px;bottom:30px;width:4px;border-radius:4px;background:rgba(255,255,255,.2)}
+.rs{position:relative;display:flex;justify-content:space-between;gap:12px;min-height:56px;font-weight:600;color:#DCE6F7}.rs:last-child{min-height:28px}
+.rs::before{content:"";position:absolute;left:-34px;top:4px;width:18px;height:18px;border-radius:50%;background:#0B2A57;border:3px solid #6C8FCB}
+.rs.d::before{background:var(--acc);border-color:var(--acc)}.rs.c::before{border-color:var(--acc)}.rs em{font-style:normal;color:#9FB4D8}
+.mv{position:absolute;left:3px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px rgba(255,194,26,.3);animation:drv 8s ease-in-out infinite alternate;z-index:1}
+.rf{display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);color:#C4D2EA}.rf b{color:#fff;font:800 26px var(--fd)}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.steps b{width:44px;height:44px;border-radius:50%;background:var(--acc);color:#0B1B33;display:flex;align-items:center;justify-content:center;font:800 20px var(--fd)}
+.steps h3,.gd h3{margin:0;font:800 20px var(--fd)}.steps p,.gd p{margin:0;color:var(--mut)}
+.alt{background:var(--card);border-block:1px solid var(--line)}.alt .cd{background:var(--bg2);box-shadow:none}
+.band{position:relative;overflow:hidden;background:var(--navy);color:#fff;padding:72px 0 88px;text-align:center}.band .h2{color:#fff}.band p{color:#C4D2EA;font-size:19px;max-width:680px;margin:0 auto}
+.band::after{content:"";position:absolute;left:0;right:0;bottom:30px;height:6px;background:repeating-linear-gradient(90deg,var(--acc) 0 26px,transparent 26px 52px);opacity:.3;animation:road 3s linear infinite}
+.bar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden}.bar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pri),var(--acc));transition:width .5s}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--navy);color:#fff;padding:14px 20px;border-radius:16px;border-left:5px solid var(--acc);font:600 15px var(--fb);box-shadow:0 12px 30px rgba(0,0,0,.4);z-index:50;max-width:calc(100% - 32px);transition:transform .35s,visibility .35s;display:flex;gap:10px;align-items:center;visibility:hidden}#toast.on{transform:translate(-50%,0);visibility:visible}
+.burger{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}.burger:hover{background:var(--soft)}
+.burger span{display:block;width:20px;height:3px;border-radius:2px;background:var(--ink);transition:width .2s}.burger:hover span:nth-child(2){width:12px}
+.stars{display:flex;gap:6px;border:0;padding:0;margin:0}.stars label{font-size:32px;cursor:pointer;color:var(--line);line-height:1;transition:transform .2s,color .2s}.stars label:hover{transform:scale(1.25) rotate(-10deg)}.stars input{position:absolute;opacity:0}.stars label.on{color:#FFB800}
+details{border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;transition:border-color .2s,background .2s}details:hover{border-color:var(--ptx);background:var(--bg2)}details summary{cursor:pointer;font-weight:700}details p{margin:8px 0 0;color:var(--mut)}
+.legal h2{font:800 20px var(--fd);margin:24px 0 6px}.legal p,.legal li{color:var(--mut);margin:0 0 8px}
+.wk{display:flex;gap:8px}.wk>div{text-align:center;flex:1}.wk i{font-style:normal;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--pri);color:var(--onpri);transition:transform .2s}
+.wk i:hover{transform:scale(1.15)}.wk i.cur{background:var(--acc);color:#0B1B33}.wk i.todo{background:var(--card);color:var(--ink);border:2px solid var(--line)}.wk span{font-size:13px;color:var(--mut);font-weight:600}
+.sr{position:absolute;left:-9999px}
+.sp{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--card);color:var(--ink);font:16px var(--fb);box-shadow:-20px 0 60px rgba(0,0,0,.35);padding:24px;display:flex;flex-direction:column;gap:22px;overflow:auto;z-index:60;transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}.sp.on{transform:none;visibility:visible}
+.bk{position:fixed;inset:0;background:rgba(4,9,20,.6);z-index:55;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.bk.on{opacity:1;visibility:visible}
+.sh{display:flex;justify-content:space-between;align-items:center}.sh h2{margin:0;font:800 24px var(--fd)}.cs{display:flex;flex-direction:column;gap:8px}.cs b{font-weight:700}.cn{margin:0;color:var(--mut);font-size:14px}
+.sg{display:flex;gap:6px;background:var(--bg2);padding:4px;border-radius:14px;border:1px solid var(--line)}
+.sg button{flex:1;min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:600 14px var(--fb);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,color .2s,transform .2s}
+.sg button:hover{color:var(--ink);transform:translateY(-1px)}.sg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}.sw i{width:16px;height:16px;border-radius:50%;display:block}
+svg[aria-label^=Van]:hover{animation:wig .6s}
+[data-theme=dark] #map{filter:invert(.9) hue-rotate(180deg) saturate(.85)}[data-theme=dark] .p svg[role=img]:not(#map){filter:brightness(.85)}
+@keyframes up{from{opacity:0;transform:translateY(26px)}}@keyframes drv{to{top:282px}}@keyframes road{to{background-position:52px 0}}
+@keyframes pls{50%{box-shadow:0 0 0 9px rgba(255,194,26,0)}}@keyframes wig{20%{transform:rotate(-5deg)}50%{transform:rotate(4deg) translateX(3px)}80%{transform:rotate(-2deg)}}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Este site precisa de JavaScript para funcionar.</noscript>
+<script>
+(async()=>{
+'use strict';
+try{
+  const response=await fetch('/api/snapshot');
+  if(response.ok){const saved=await response.json();
+    for(const key of ['rs_db_v1','rs_route_v1']){
+      if(saved[key]!==undefined && localStorage.getItem(key)===null)
+        localStorage.setItem(key,JSON.stringify(saved[key]));
+    }
+  }
+}catch(error){console.warn('Não foi possível recuperar o backup SQLite:',error)}
+
+/* ---------- utilidades ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem={},smem={};
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return k in mem?mem[k]:d},
+  set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){};
+    if(k==='rs_db_v1'||k==='rs_route_v1'){fetch('/api/snapshot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k,value:v})}).catch(()=>{});}
+  }
+};
+const sess={
+  get(k){try{const v=sessionStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return smem[k]??null},
+  set(k,v){smem[k]=v;try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+
+/* ---------- tema e configurações do site ---------- */
+const CFG_K='rs_cfg';
+const cfg=()=>({theme:'auto',fs:'m',accent:'blue',motion:'on',...store.get(CFG_K,{})});
+const mq=matchMedia('(prefers-color-scheme:dark)');
+function applyCfg(){const c=cfg(),d=document.documentElement;d.dataset.theme=(c.theme==='dark'||(c.theme==='auto'&&mq.matches))?'dark':'light';d.dataset.fs=c.fs;d.dataset.accent=c.accent;d.dataset.motion=c.motion}
+applyCfg();mq.addEventListener&&mq.addEventListener('change',applyCfg);
+const OPT={theme:[['light','Claro'],['dark','Escuro'],['auto','Automático']],fs:[['m','Padrão'],['l','Grande'],['xl','Muito grande']],motion:[['on','Ativadas'],['off','Reduzidas']]};
+const ACC=[['blue','Azul','#2F6FE4'],['green','Verde','#12A06F'],['violet','Violeta','#7C5CFF']];
+function cfgHtml(){const c=cfg();
+  const seg=(k,t)=>`<div class="cs"><b id="l_${k}">${t}</b><div class="sg" role="group" aria-labelledby="l_${k}">${OPT[k].map(([v,l])=>`<button type="button" data-act="cfgset" data-k="${k}" data-v="${v}" aria-pressed="${c[k]===v}">${l}</button>`).join('')}</div></div>`;
+  return`<div class="sh"><h2>Configurações do site</h2><button class="ib" data-act="cfgclose" aria-label="Fechar configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+${seg('theme','Tema')}
+<div class="cs"><b id="l_acc">Cor principal</b><div class="sg sw" role="group" aria-labelledby="l_acc">${ACC.map(([v,l,h])=>`<button type="button" data-act="cfgset" data-k="accent" data-v="${v}" aria-pressed="${c.accent===v}"><i style="background:${h}"></i>${l}</button>`).join('')}</div></div>
+${seg('fs','Tamanho do texto')}${seg('motion','Animações')}
+<button class="bt bo bs" data-act="cfgreset" style="align-self:flex-start">Restaurar padrões</button>
+<p class="cn">Suas escolhas ficam salvas neste navegador.</p>`}
+const sp=document.createElement('aside'),bk=document.createElement('div');
+sp.id='cfgp';sp.className='sp';sp.setAttribute('role','dialog');sp.setAttribute('aria-modal','true');sp.setAttribute('aria-label','Configurações do site');
+bk.className='bk';bk.dataset.act='cfgclose';document.body.append(bk,sp);
+let cfgOpener=null;
+function openCfg(o){sp.innerHTML=cfgHtml();sp.classList.toggle('on',o);bk.classList.toggle('on',o);sp.inert=!o;if(o){const x=sp.querySelector('.ib');x&&x.focus()}else if(cfgOpener&&cfgOpener.isConnected)cfgOpener.focus()}
+sp.inert=true;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sp.classList.contains('on'))openCfg(false)});
+const IC=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const TOOLS=`<button class="ib" data-act="theme" aria-label="Alternar entre tema claro e escuro" title="Tema claro/escuro">${IC('<path class="mo" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>').replace('<path class="mo"','<path').replace('<svg ','<svg class="mo" ')}${IC('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>').replace('<svg ','<svg class="su" ')}</button><button class="ib" data-act="settings" aria-label="Abrir configurações do site" title="Configurações do site">${IC('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>')}</button>`;
+const hash=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const pwh=(email,p)=>hash('rs|'+email.trim().toLowerCase()+'|'+p);
+const digits=x=>String(x||'').replace(/\D/g,'');
+const maskCpf=x=>digits(x).slice(0,11).replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/,'$1.$2.$3-$4');
+const maskTel=x=>{const d=digits(x).slice(0,11);let f='';if(d.length)f='('+d.slice(0,2);if(d.length>2)f+=') '+d.slice(2,7);if(d.length>7)f+='-'+d.slice(7);return f};
+const cpfOk=c=>{const d=digits(c);if(d.length!==11||/^(\d)\1+$/.test(d))return false;for(let t=9;t<11;t++){let s=0;for(let i=0;i<t;i++)s+=d[i]*(t+1-i);if((s*10)%11%10!=d[t])return false}return true};
+const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const pad=n=>String(n).padStart(2,'0');
+const clock=m=>pad(Math.floor(m/60)%24)+':'+pad(Math.floor(m%60));
+
+/* ---------- ícones / ilustrações ---------- */
+const VAN=w=>`<svg viewBox="0 0 80 46" width="${w}" role="img" aria-label="Van escolar amarela"><g><ellipse cx="40" cy="43" rx="34" ry="4" fill="#0B1B33" opacity=".25"/><path d="M3 34V14Q3 7 10 7H50Q55 7 59 12L71 22Q77 24 77 30V34Q77 36 75 36H3Z" fill="#FFC21A" stroke="#0B1B33" stroke-width="2.5" stroke-linejoin="round"/><rect x="9" y="12" width="11" height="10" rx="2" fill="#fff" stroke="#0B1B33" stroke-width="2"/><rect x="24" y="12" width="11" height="10" rx="2" fill="#fff" stroke="#0B1B33" stroke-width="2"/><rect x="39" y="12" width="11" height="10" rx="2" fill="#fff" stroke="#0B1B33" stroke-width="2"/><path d="M54 12L64 22H54Z" fill="#fff" stroke="#0B1B33" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="26" width="74" height="4" fill="#0B1B33"/><circle cx="20" cy="36" r="8" fill="#0B1B33"/><circle cx="20" cy="36" r="3.5" fill="#CBD5E3"/><circle cx="60" cy="36" r="8" fill="#0B1B33"/><circle cx="60" cy="36" r="3.5" fill="#CBD5E3"/></g></svg>`;
+const VANG='<g><ellipse cx="40" cy="43" rx="34" ry="4" fill="#0B1B33" opacity=".25"/><path d="M3 34V14Q3 7 10 7H50Q55 7 59 12L71 22Q77 24 77 30V34Q77 36 75 36H3Z" fill="#FFC21A" stroke="#0B1B33" stroke-width="2.5" stroke-linejoin="round"/><rect x="9" y="12" width="11" height="10" rx="2" fill="#fff" stroke="#0B1B33" stroke-width="2"/><rect x="24" y="12" width="11" height="10" rx="2" fill="#fff" stroke="#0B1B33" stroke-width="2"/><rect x="39" y="12" width="11" height="10" rx="2" fill="#fff" stroke="#0B1B33" stroke-width="2"/><path d="M54 12L64 22H54Z" fill="#fff" stroke="#0B1B33" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="26" width="74" height="4" fill="#0B1B33"/><circle cx="20" cy="36" r="8" fill="#0B1B33"/><circle cx="20" cy="36" r="3.5" fill="#CBD5E3"/><circle cx="60" cy="36" r="8" fill="#0B1B33"/><circle cx="60" cy="36" r="3.5" fill="#CBD5E3"/></g>';
+const TICK='<span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B1B33" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>';
+const BUS=`<svg viewBox="0 0 400 240" role="img" aria-label="Ônibus escolar amarelo em uma rua da cidade" style="width:100%;border-radius:14px;display:block">
+<rect width="400" height="240" fill="#DCE8F8"></rect><circle cx="332" cy="52" r="26" fill="#FFC21A"></circle>
+<ellipse cx="90" cy="48" rx="34" ry="12" fill="#fff"></ellipse><ellipse cx="116" cy="40" rx="24" ry="10" fill="#fff"></ellipse><ellipse cx="230" cy="70" rx="30" ry="10" fill="#fff"></ellipse>
+<g fill="#B9CCE6"><rect x="10" y="120" width="40" height="80"></rect><rect x="56" y="100" width="34" height="100"></rect><rect x="96" y="132" width="44" height="68"></rect><rect x="300" y="110" width="40" height="90"></rect><rect x="346" y="130" width="44" height="70"></rect></g>
+<rect y="196" width="400" height="44" fill="#243552"></rect><path d="M0 220H400" stroke="#fff" stroke-width="3" stroke-dasharray="22 16"></path>
+<path d="M40 194V122Q40 106 56 106H298Q316 106 326 120L350 152Q356 158 356 168V194Z" fill="#FFC21A" stroke="#0B1B33" stroke-width="4" stroke-linejoin="round"></path>
+<g fill="#fff" stroke="#0B1B33" stroke-width="3"><rect x="56" y="116" width="40" height="32" rx="4"></rect><rect x="102" y="116" width="40" height="32" rx="4"></rect><rect x="148" y="116" width="40" height="32" rx="4"></rect><rect x="194" y="116" width="40" height="32" rx="4"></rect><rect x="240" y="116" width="40" height="32" rx="4"></rect></g>
+<path d="M290 116H300Q312 116 320 128L330 148H290Z" fill="#CFE8F5" stroke="#0B1B33" stroke-width="3" stroke-linejoin="round"></path>
+<rect x="40" y="158" width="316" height="7" fill="#0B1B33"></rect>
+<text x="150" y="184" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="15" fill="#0B1B33" letter-spacing="3">ESCOLAR</text>
+<circle cx="352" cy="172" r="5" fill="#fff" stroke="#0B1B33" stroke-width="2"></circle>
+<circle cx="100" cy="196" r="19" fill="#0B1B33"></circle><circle cx="100" cy="196" r="7" fill="#CBD5E3"></circle><circle cx="292" cy="196" r="19" fill="#0B1B33"></circle><circle cx="292" cy="196" r="7" fill="#CBD5E3"></circle>
+</svg>`;
+const HEROVAN=`<svg viewBox="0 0 340 120" role="img" aria-label="Van escolar em uma rota até a escola" style="width:100%;border-radius:14px;background:#DCE8F8;display:block">
+<path d="M0 40C80 60 140 20 220 50S320 70 340 60M0 100C90 80 150 110 240 90" stroke="#fff" stroke-width="10" fill="none"></path>
+<path d="M20 90C90 70 150 85 200 62S290 40 310 36" fill="none" stroke="#2F6FE4" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"></path>
+<circle cx="310" cy="36" r="9" fill="#FF5A4F"></circle>
+<g transform="translate(120 38) scale(.8)"><g><ellipse cx="40" cy="43" rx="34" ry="4" fill="#0B1B33" opacity=".25"></ellipse><path d="M3 34V14Q3 7 10 7H50Q55 7 59 12L71 22Q77 24 77 30V34Q77 36 75 36H3Z" fill="#FFC21A" stroke="#0B1B33" stroke-width="2.5" stroke-linejoin="round"></path><rect x="9" y="12" width="11" height="10" rx="2" fill="#fff" stroke="#0B1B33" stroke-width="2"></rect><rect x="24" y="12" width="11" height="10" rx="2" fill="#fff" stroke="#0B1B33" stroke-width="2"></rect><rect x="39" y="12" width="11" height="10" rx="2" fill="#fff" stroke="#0B1B33" stroke-width="2"></rect><path d="M54 12L64 22H54Z" fill="#fff" stroke="#0B1B33" stroke-width="2" stroke-linejoin="round"></path><rect x="3" y="26" width="74" height="4" fill="#0B1B33"></rect><circle cx="20" cy="36" r="8" fill="#0B1B33"></circle><circle cx="20" cy="36" r="3.5" fill="#CBD5E3"></circle><circle cx="60" cy="36" r="8" fill="#0B1B33"></circle><circle cx="60" cy="36" r="3.5" fill="#CBD5E3"></circle></g></g></svg>`;
+
+/* ---------- dados do protótipo ---------- */
+const CONTATO={email:'contato@rotasegura.example',suporte:'suporte@rotasegura.example',empresa:'(21) 3000-0000',escola:'(21) 3000-1111',motorista:'(21) 99876-5432'};
+const CIDADES=["Angra dos Reis", "Aperibé", "Araruama", "Areal", "Armação dos Búzios", "Arraial do Cabo", "Barra do Piraí", "Barra Mansa", "Belford Roxo", "Bom Jardim", "Bom Jesus do Itabapoana", "Cabo Frio", "Cachoeiras de Macacu", "Cambuci", "Campos dos Goytacazes", "Cantagalo", "Carapebus", "Cardoso Moreira", "Carmo", "Casimiro de Abreu", "Comendador Levy Gasparian", "Conceição de Macabu", "Cordeiro", "Duas Barras", "Duque de Caxias", "Engenheiro Paulo de Frontin", "Guapimirim", "Iguaba Grande", "Itaboraí", "Itaguaí", "Italva", "Itaocara", "Itaperuna", "Itatiaia", "Japeri", "Laje do Muriaé", "Macaé", "Macuco", "Magé", "Mangaratiba", "Maricá", "Mendes", "Mesquita", "Miguel Pereira", "Miracema", "Natividade", "Nilópolis", "Niterói", "Nova Friburgo", "Nova Iguaçu", "Paracambi", "Paraíba do Sul", "Paraty", "Paty do Alferes", "Petrópolis", "Pinheiral", "Piraí", "Porciúncula", "Porto Real", "Quatis", "Queimados", "Quissamã", "Resende", "Rio Bonito", "Rio Claro", "Rio das Flores", "Rio das Ostras", "Rio de Janeiro", "Santa Maria Madalena", "Santo Antônio de Pádua", "São Fidélis", "São Francisco de Itabapoana", "São Gonçalo", "São João da Barra", "São João de Meriti", "São José de Ubá", "São José do Vale do Rio Preto", "São Pedro da Aldeia", "São Sebastião do Alto", "Sapucaia", "Saquarema", "Seropédica", "Silva Jardim", "Sumidouro", "Tanguá", "Teresópolis", "Trajano de Moraes", "Três Rios", "Valença", "Varre-Sai", "Vassouras", "Volta Redonda"];
+/* paradas da Rota 3 – t = minutos desde as 06:50; x,y = posição no mapa */
+const T0=6*60+50, FIM=95;
+const STOPS=[
+ {n:'Central do Brasil',t:0,x:150,y:316},
+ {n:'Candelária',t:15,x:372,y:296},
+ {n:'Praça Mauá',t:30,x:420,y:127},
+ {n:'Colégio São Bento',t:52,x:470,y:132,school:1},
+ {n:'Colégio Pedro II – Campus Centro',t:75,x:560,y:143,school:1},
+ {n:'Colégio Estadual Amaro Cavalcanti',t:95,x:640,y:147,school:1}
+];
+const ROUTE_D='M150 316C230 308 320 300 372 296C336 250 356 190 346 120C380 124 430 128 470 132C510 136 530 141 560 143S615 147 640 147';
+const CHECK=['Pneus e freios conferidos','Cintos de segurança funcionando','Extintor e kit de primeiros socorros','Combustível suficiente','Portas e janelas fechando bem'];
+const DBK='rs_db_v1',RK='rs_route_v1',SK='rs_user';
+
+function seed(){
+  const mk=(role,o)=>({role,pw:pwh(o.email,'123456'),prefs:{embarque:true,chegada:true,atraso:true},...o});
+  return{
+    users:[
+      mk('resp',{nome:'Maria Souza',email:'responsavel@demo.com',cpf:'111.444.777-35',tel:'(21) 98765-4321',end:'Rua do Ouvidor, 50 – Centro',cidade:'Rio de Janeiro'}),
+      mk('mot',{nome:'Carlos Eduardo',email:'motorista@demo.com',cpf:'390.533.447-05',tel:'(21) 99876-5432',end:'Av. Presidente Vargas, 1000 – Centro',cidade:'Rio de Janeiro',idade:38})
+    ],
+    students:[
+      {id:'s1',owner:'responsavel@demo.com',nome:'Pedro',idade:9,escola:3,turma:'4º ano B',emb:0},
+      {id:'s2',owner:'outra.familia@demo.com',nome:'Ana',idade:7,escola:4,turma:'2º ano A',emb:1},
+      {id:'s3',owner:'outra.familia@demo.com',nome:'Lucas',idade:10,escola:5,turma:'5º ano C',emb:2}
+    ],
+    msgs:[],ratings:[],resets:{}
+  };
+}
+const DB=()=>{let d=store.get(DBK,null);if(!d||!d.users){d=seed();store.set(DBK,d)}return d};
+const saveDB=d=>store.set(DBK,d);
+const me=()=>{const e=sess.get(SK);if(!e)return null;return DB().users.find(u=>u.email===e)||null};
+const myStudents=u=>DB().students.filter(s=>s.owner===u.email);
+
+/* ---------- simulação da rota ---------- */
+const RT=()=>store.get(RK,{status:'idle',start:0,check:[]});
+function sim(){
+  const r=RT();
+  if(r.status!=='running')return{phase:'idle',el:null,check:r.check||[]};
+  const raw=(Date.now()-r.start)/1000; // 1 segundo real = 1 minuto simulado
+  return raw>=FIM?{phase:'done',el:FIM,check:[]}:{phase:'run',el:Math.max(0,raw),check:[]};
+}
+function startRoute(){store.set(RK,{status:'running',start:Date.now(),check:[]})}
+function endRoute(){store.set(RK,{status:'idle',start:0,check:[]})}
+function setCheck(a){store.set(RK,{...RT(),check:a})}
+const nextStop=el=>el==null?0:Math.max(0,STOPS.findIndex(s=>el<s.t));
+const stopState=(el,i)=>el==null?(i===0?'cur':'todo'):el>=STOPS[i].t?'done':(i===nextStop(el)?'cur':'todo');
+function studState(s,S){
+  if(S.el==null)return'wait';
+  const e=STOPS[s.emb].t,d=STOPS[s.escola].t;
+  return S.el>=d?'done':S.el>=e?'board':'wait';
+}
+function events(S,studs){
+  if(S.el==null)return[];
+  const ev=[{t:0,k:0,text:'A van 07 iniciou a rota.'}];
+  STOPS.forEach((s,i)=>{if(i>0&&S.el>=s.t)ev.push({t:s.t,k:1,text:s.school?`A van chegou ao ${s.n}.`:`A van passou por ${s.n}, sem atrasos.`})});
+  studs.forEach(st=>{
+    if(S.el>=STOPS[st.emb].t)ev.push({t:STOPS[st.emb].t,k:2,own:1,pref:'embarque',text:`${st.nome} embarcou na van 07.`});
+    if(S.el>=STOPS[st.escola].t)ev.push({t:STOPS[st.escola].t,k:3,own:1,pref:'chegada',text:`${st.nome} chegou ao ${STOPS[st.escola].n} e desembarcou.`});
+  });
+  return ev.sort((a,b)=>b.t-a.t||b.k-a.k);
+}
+/* posição da van ao longo do trajeto */
+let GEO=null;
+function geo(){
+  if(GEO)return GEO;
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',ROUTE_D);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.style.cssText='position:absolute;width:0;height:0';svg.appendChild(p);document.body.appendChild(svg);
+  const L=p.getTotalLength(),N=1200,pts=[];
+  for(let i=0;i<=N;i++){const q=p.getPointAtLength(L*i/N);pts.push([q.x,q.y])}
+  const lens=STOPS.map(s=>{let b=0,bd=1e9;pts.forEach((q,i)=>{const d=(q[0]-s.x)**2+(q[1]-s.y)**2;if(d<bd){bd=d;b=i}});return L*b/N});
+  lens[0]=0;
+  GEO={p,L,lens,at(el){
+    el=Math.min(Math.max(el||0,0),FIM);let i=0;while(i<STOPS.length-2&&el>STOPS[i+1].t)i++;
+    const a=STOPS[i],b=STOPS[i+1],f=(el-a.t)/(b.t-a.t);
+    const len=lens[i]+(lens[i+1]-lens[i])*f;const q=p.getPointAtLength(len);return{x:q.x,y:q.y,len};
+  }};
+  svg.remove();return GEO;
+}
+
+/* ---------- layout ---------- */
+const app=$('#app');
+const href=(h)=>'#/'+h;
+function nav(active){
+  const u=me();
+  if(!u)return`<div class="nv"><div><a class="lg" href="#/">Rota Segura</a><nav aria-label="Principal">
+   <a href="#/" ${active==='home'?'aria-current="page"':''}>Início</a><a href="#/login" ${active==='login'?'aria-current="page"':''}>Login</a><a href="#/mapa" ${active==='mapa'?'aria-current="page"':''}>Mapa</a><a class="cta" href="#/criar-conta" ${active==='criar'?'aria-current="page"':''}>Criar conta</a>${TOOLS}</nav></div></div>`;
+  const home=u.role==='mot'?'#/motorista':'#/painel';
+  return`<div class="nv"><div><div style="display:flex;align-items:center;gap:12px">${active==='painel'?`<button class="burger" data-act="menu" aria-label="Abrir menu" aria-expanded="${!!ui.menu}"><span></span><span></span><span></span></button>`:''}<a class="lg" href="${home}">Rota Segura</a></div>
+   <nav aria-label="Principal"><a href="${home}" ${active==='painel'||active==='motorista'?'aria-current="page"':''}>Painel</a><a href="#/mapa" ${active==='mapa'?'aria-current="page"':''}>Mapa</a><a href="#/" data-act="sair">Sair</a>${TOOLS}</nav></div></div>`;
+}
+const footer=()=>`<footer class="ft">Rota Segura · Rio de Janeiro · <a href="mailto:${CONTATO.email}">${CONTATO.email}</a> · <a href="#/privacidade">Política de privacidade</a> · <a href="#/termos">Termos de uso</a> · <button class="lk" data-act="settings">Configurações do site</button></footer>`;
+const wrap=(active,body,foot=true)=>`<div class="p">${nav(active)}<main id="main" tabindex="-1">${body}</main>${foot?footer():''}</div>`;
+const checks=l=>`<div style="display:flex;flex-direction:column;gap:12px">${l.map(x=>`<div class="chk">${TICK}<span style="background:none;width:auto">${x}</span></div>`).join('')}</div>`;
+
+/* ---------- estado de UI ---------- */
+const ui={menu:false,selStud:null,addStud:false,faq:null};
+let cur={tick(){}},lastEv=-1,toastT=0;
+function toast(msg){const t=$('#toast');t.textContent='🔔 '+msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),5000)}
+
+/* ---------- formulários ---------- */
+const field=(id,label,o={})=>{
+  const {type='text',ph='',val='',err='',extra='',full=''}=o;
+  const input=o.tel?`<span class="ph"><span>+55</span><input id="${id}" name="${id}" type="tel" inputmode="numeric" maxlength="15" placeholder="(DDD) número" value="${esc(val)}" data-mask="tel" autocomplete="tel-national"></span>`
+   :o.select?`<select id="${id}" name="${id}">${o.select.map((x,i)=>{const v=typeof x==='object'?x.v:x,l=typeof x==='object'?x.l:x;return`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`}).join('')}</select>`
+   :o.area?`<textarea id="${id}" name="${id}" placeholder="${esc(ph)}" maxlength="500">${esc(val)}</textarea>`
+   :`<input id="${id}" name="${id}" type="${type}" ${o.mode?`inputmode="${o.mode}"`:''} ${o.max?`maxlength="${o.max}"`:''} placeholder="${esc(ph)}" value="${esc(val)}" ${o.mask?`data-mask="${o.mask}"`:''} ${o.ac?`autocomplete="${o.ac}"`:''} ${extra}>`;
+  return`<div class="f ${err?'bad':''}" data-f="${id}"><label for="${id}">${esc(label)}</label>${input}<span class="fe" id="e_${id}" ${err?'role="alert"':''}>${esc(err)}</span></div>`;
+};
+function setErrors(form,errs,summary,good){
+  $$('[data-f]',form).forEach(w=>{const id=w.dataset.f,m=errs[id]||'';w.classList.toggle('bad',!!m);$('.fe',w).textContent=m;const i=$('[name='+id+']',w);if(i)i.setAttribute('aria-invalid',m?'true':'false')});
+  const s=$('[data-summary]',form);if(s){s.textContent=summary||'';s.hidden=!summary;s.style.color=good?'#14532D':''}
+  const first=Object.keys(errs)[0];if(first){const i=$('[name='+first+']',form);i&&i.focus()}
+}
+const formData=f=>Object.fromEntries(new FormData(f).entries());
+
+/* ---------- views ---------- */
+const views={};
+
+views.home=()=>({html:wrap('home',`
+<section class="hero"><div class="w hh"><div class="hc"><span class="tag">Transporte escolar no Rio de Janeiro</span>
+<h1>Cada parada da rota, na palma da sua mão.</h1>
+<p class="hp">Acompanhe a van ou o ônibus escolar ao vivo, receba avisos de embarque e chegada e saiba sempre onde seu filho está.</p>
+${checks(['Localização do veículo ao vivo','Avisos de embarque e chegada','Dados das crianças protegidos'])}
+<div class="hb"><a href="#/login" class="bt">Entrar no app</a><a href="#como" data-act="como" class="bt bw">Como funciona</a></div></div>
+<div class="rc" role="group" aria-label="Exemplo da rota da Van 07"><div class="rh"><span>Van 07 · Centro – Rota 3</span><span class="pill y">Em rota</span></div>
+<div class="rl"><i class="mv" aria-hidden="true"></i>${STOPS.map((s,i)=>`<div class="rs ${i<2?'d':i===2?'c':''}"><span>${esc(s.n)}</span><em>${clock(T0+s.t)}</em></div>`).join('')}</div>
+<div class="rf"><span>Chegada prevista</span><b>${clock(T0+FIM)}</b></div></div></div></section>
+<section class="sc" id="como"><div class="w"><h2 class="h2">Como funciona</h2><p class="lead">Três passos para acompanhar todo o trajeto.</p>
+<ol class="steps">${[['Cadastre seu filho','Informe a escola, a turma e o ponto de embarque do aluno.'],['Acompanhe no mapa','Veja o veículo ao vivo e o horário previsto de chegada.'],['Receba os avisos','Notificações de embarque, chegada à escola e atrasos.']].map((c,i)=>`<li class="cd"><b>${i+1}</b><h3>${c[0]}</h3><p>${c[1]}</p></li>`).join('')}</ol></div></section>
+<section class="sc alt"><div class="w"><h2 class="h2">Feito para responsáveis, escolas e motoristas</h2><p class="lead">Um painel para cada perfil, com as informações certas.</p>
+<div class="gd">${[['Localização em tempo real','Posição do veículo atualizada direto no navegador ou no celular.'],['Avisos automáticos','Embarque, desembarque, atrasos e mudanças de rota na hora.'],['Painel do motorista','Turno, veículo, rota do dia e escolas das paradas em um só lugar.'],['Painel do responsável','Cadastro dos alunos, com escola e turma, e acompanhamento do trajeto.']].map(c=>`<div class="cd"><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('')}</div></div></section>
+<section class="band"><div class="w"><h2 class="h2">Segurança e privacidade em primeiro lugar</h2><p>Só quem é autorizado vê a localização. Os dados das crianças são protegidos e usados apenas para acompanhar o transporte.</p></div></section>
+<section class="sc"><div class="w" style="text-align:center"><h2 class="h2">Comece a acompanhar hoje</h2><p class="lead" style="margin:0 auto 28px">Crie sua conta como responsável ou motorista.</p><a href="#/criar-conta" class="bt bp">Criar conta</a></div></section>`),
+ after(){}});
+
+views.login=(q)=>{
+  const role=ui.role||'resp',isR=role==='resp';
+  return{html:wrap('login',`
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));min-height:740px;flex:1">
+<div class="hero" style="padding:56px 48px;display:flex;flex-direction:column;justify-content:center;gap:22px"><div class="c1"></div><div class="c2"></div>
+<span class="tag" style="position:relative">Transporte escolar seguro no Rio</span>
+<h1 style="position:relative;margin:0;font:800 clamp(34px,4.4vw,54px)/1.08 var(--fd)">Seu filho a caminho, <span style="color:var(--acc)">você no controle.</span></h1>
+<p style="position:relative;margin:0;font-size:18px;color:var(--soft);max-width:480px">Acompanhe a van escolar em tempo real e receba um aviso a cada etapa do trajeto.</p>
+<div style="position:relative;background:var(--card);color:var(--ink);border-radius:24px;padding:16px;max-width:420px;transform:rotate(-2deg);box-shadow:0 16px 32px rgba(20,12,90,.35)">${HEROVAN}
+<div style="display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-weight:700"><span>Van 07 a caminho</span><span style="color:var(--ptx)">Chega às 07:42</span></div></div>
+<div style="position:relative">${checks(['Localização da van ao vivo','Avisos de embarque e chegada','Dados das crianças protegidos'])}</div></div>
+<div style="display:flex;align-items:center;justify-content:center;padding:48px 24px">
+<form class="cd" style="width:100%;max-width:440px;padding:32px" data-form="login" novalidate>
+<h1 class="t" tabindex="-1" style="font-size:14px">Entrar como</h1>
+<div style="display:flex;gap:8px" role="group" aria-label="Tipo de conta"><button type="button" class="bt ${isR?'bp':'bo'}" data-act="role" data-v="resp" aria-pressed="${isR}" style="flex:1;padding:0">Responsável</button><button type="button" class="bt ${isR?'bo':'bp'}" data-act="role" data-v="mot" aria-pressed="${!isR}" style="flex:1;padding:0">Motorista</button></div>
+<p style="margin:0;color:var(--mut);font-size:14px">Acesso ao painel ${isR?'do responsável':'do motorista'}</p>
+${q.get('next')?'<div class="ban in" role="status">Entre na sua conta para ver o mapa. Só quem é autorizado acompanha a localização.</div>':''}
+${ui.flash?`<div class="ban ok" role="status">${esc(ui.flash)}</div>`:''}
+${field('email','E-mail',{type:'email',ph:'Digite seu e-mail',ac:'username',val:ui.lastEmail||''})}
+${field('senha','Senha',{type:'password',ph:'Digite sua senha',ac:'current-password'})}
+<p class="fe" data-summary role="alert" hidden></p>
+<button class="bt bp" type="submit">Entrar</button>
+<a class="bt bo" href="#/cadastro/${isR?'responsavel':'motorista'}">Criar conta</a>
+<a href="#/recuperar" style="text-align:center">Esqueci minha senha</a>
+<div class="demo">Conta de demonstração: <button type="button" data-act="demo">preencher ${isR?'responsavel@demo.com':'motorista@demo.com'}</button> (senha 123456)</div>
+</form></div></div>`),
+  after(){ui.flash='';
+    const f=$('[data-form=login]');f.addEventListener('submit',e=>{
+      e.preventDefault();const d=formData(f),errs={};
+      if(!emailOk(d.email.trim()))errs.email=d.email.trim()?'Digite um e-mail válido.':'Informe seu e-mail.';
+      if(!d.senha)errs.senha='Informe sua senha.';
+      if(Object.keys(errs).length)return setErrors(f,errs,'Por favor, preencha os campos.');
+      const em=d.email.trim().toLowerCase(),u=DB().users.find(x=>x.email===em);
+      if(!u||u.pw!==pwh(em,d.senha))return setErrors(f,{senha:'E-mail ou senha incorretos.'},'');
+      if(u.role!==role)return setErrors(f,{email:`Esta conta é de ${u.role==='mot'?'motorista':'responsável'}. Selecione o perfil correto acima.`},'');
+      sess.set(SK,u.email);ui.lastEmail='';lastEv=-1;ui.menu=false;
+      const nx=q.get('next');location.hash=nx&&/^[a-z-]+$/.test(nx)?'#/'+nx:(u.role==='mot'?'#/motorista':'#/painel');
+    });
+    f.addEventListener('input',()=>ui.lastEmail=f.email.value);
+  }};
+};
+
+views['criar-conta']=()=>({html:wrap('criar',`
+<div class="w" style="padding-top:64px;padding-bottom:96px;text-align:center">
+<h1 tabindex="-1" style="margin:0 0 12px;font:800 clamp(30px,4vw,44px) var(--fd)">Criar conta</h1>
+<p style="margin:0 0 40px;font-size:19px;color:var(--mut)">Escolha como você vai usar a Rota Segura.</p>
+<div style="display:flex;flex-wrap:wrap;gap:24px;justify-content:center">
+<a href="#/cadastro/responsavel" class="cd" style="text-decoration:none;color:var(--ink);flex:1;min-width:min(280px,100%);max-width:420px;padding:32px;gap:12px;align-items:center"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2F6FE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><h2 style="margin:0;font:800 28px var(--fd)">Responsável</h2><p style="margin:0;color:var(--mut)">Acompanhe o transporte do seu filho e receba avisos de embarque e chegada.</p><span class="bt" style="align-self:stretch">Continuar</span></a>
+<a href="#/cadastro/motorista" class="cd" style="text-decoration:none;color:var(--ink);flex:1;min-width:min(280px,100%);max-width:420px;padding:32px;gap:12px;align-items:center"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2F6FE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="11" rx="3"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M2 12h20"/></svg><h2 style="margin:0;font:800 28px var(--fd)">Motorista</h2><p style="margin:0;color:var(--mut)">Veja seu turno, seu veículo e a rota do dia definidos pela empresa.</p><span class="bt" style="align-self:stretch">Continuar</span></a>
+</div></div>`),after(){}});
+
+function cadastro(role){
+  const mot=role==='mot';
+  return{html:wrap('criar',`
+<div class="hd"><div class="w"><h1 tabindex="-1">${mot?'Painel do motorista':'Painel do responsável'}</h1><p>${mot?'Complete seu cadastro para começar suas rotas.':'Complete seu cadastro para acompanhar seu filho.'}</p></div></div>
+<div class="w gr"><form class="cd" data-form="cad" novalidate><p class="t">Dados pessoais</p><div class="g">
+${field('nome',mot?'Nome completo':'Nome do responsável',{ph:'Digite seu nome',ac:'name'})}
+${field('email','E-mail',{type:'email',ph:'Digite seu e-mail',ac:'email'})}
+${field('cpf','CPF',{mode:'numeric',max:14,ph:'Digite seu CPF',mask:'cpf'})}
+${field('tel','Telefone',{tel:1})}
+${field('end','Endereço',{ph:'Rua, número e bairro',ac:'street-address'})}
+${field('cidade','Cidade',{select:CIDADES,val:'Rio de Janeiro'})}
+${mot?field('idade','Idade',{type:'number',ph:'Digite sua idade',extra:'min="18" max="80"'}):''}
+${field('senha','Senha',{type:'password',ph:'Crie uma senha (mín. 6 caracteres)',ac:'new-password'})}
+${field('conf','Confirmar senha',{type:'password',ph:'Repita a senha',ac:'new-password'})}
+</div>
+<p class="fe" data-summary role="alert" style="font-size:16px" hidden></p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="bt" type="submit">Finalizar cadastro</button><a href="#/login">Já tenho conta</a></div>
+<div class="demo">Protótipo sem servidor: os dados ficam só neste navegador. O CPF é validado de verdade; para testar use <button type="button" data-act="cpfdemo">529.982.247-25</button>.</div>
+</form></div>`),
+  after(){
+    const f=$('[data-form=cad]');
+    f.addEventListener('submit',e=>{
+      e.preventDefault();const d=formData(f);Object.keys(d).forEach(k=>{if(typeof d[k]==='string'&&!/senha|conf/.test(k))d[k]=d[k].trim()});
+      const errs={},req=['nome','email','cpf','tel','end','senha','conf'].concat(mot?['idade']:[]);
+      const empty=req.filter(k=>!d[k]);
+      empty.forEach(k=>errs[k]='Campo obrigatório.');
+      if(!errs.email&&!emailOk(d.email))errs.email='Digite um e-mail válido.';
+      if(!errs.nome&&d.nome.length<3)errs.nome='Digite o nome completo.';
+      if(!errs.cpf&&!cpfOk(d.cpf))errs.cpf='CPF inválido.';
+      if(!errs.tel&&!(digits(d.tel).length>=10))errs.tel='Digite DDD e número.';
+      if(mot&&!errs.idade&&!(+d.idade>=18&&+d.idade<=80))errs.idade='Motoristas precisam ter de 18 a 80 anos.';
+      if(!errs.senha&&d.senha.length<6)errs.senha='Use pelo menos 6 caracteres.';
+      if(!errs.conf&&d.senha!==d.conf)errs.conf='As senhas não coincidem.';
+      const db=DB();
+      if(!errs.email&&db.users.some(u=>u.email===d.email.toLowerCase()))errs.email='Já existe uma conta com este e-mail.';
+      if(!errs.cpf&&db.users.some(u=>digits(u.cpf)===digits(d.cpf)))errs.cpf='Já existe uma conta com este CPF.';
+      if(Object.keys(errs).length){
+        const msg=empty.length===req.length?'Por favor, preencha os campos.':empty.length?'Preencher campo restante.':'Revise os campos destacados.';
+        return setErrors(f,errs,msg);
+      }
+      const u={role,nome:d.nome,email:d.email.toLowerCase(),cpf:d.cpf,tel:d.tel,end:d.end,cidade:d.cidade,pw:pwh(d.email,d.senha),prefs:{embarque:true,chegada:true,atraso:true}};
+      if(mot)u.idade=+d.idade;
+      db.users.push(u);saveDB(db);sess.set(SK,u.email);lastEv=-1;ui.selStud=null;
+      location.hash=mot?'#/motorista':'#/painel';
+    });
+  }};
+}
+views.cadastro=(q,parts)=>cadastro(parts[1]==='motorista'?'mot':'resp');
+
+views.recuperar=()=>{
+  const st=ui.rec||{};
+  return{html:wrap('login',`<div style="display:flex;justify-content:center;padding:72px 24px 96px;flex:1"><div class="cd" style="width:100%;max-width:480px;padding:32px;align-self:flex-start">
+${st.sent?`<h1 tabindex="-1" style="margin:0;font:800 30px var(--fd)">Confira seu e-mail</h1>
+<p style="margin:0;color:var(--mut)">Se existir uma conta com o e-mail <b>${esc(st.email)}</b>, as instruções de recuperação serão enviadas para ele.</p>
+${st.token?`<div class="demo"><b>Simulação:</b> este protótipo não envia e-mails de verdade. <button type="button" data-act="openmail" data-t="${esc(st.token)}">Abrir o e-mail simulado</button></div>`:''}
+<a href="#/login" class="bt">Voltar ao login</a>`
+:`<form data-form="rec" novalidate style="display:flex;flex-direction:column;gap:14px"><h1 tabindex="-1" style="margin:0;font:800 30px var(--fd)">Recuperar senha</h1>
+<p style="margin:0;color:var(--mut)">Informe o e-mail da sua conta e enviaremos as instruções para criar uma nova senha.</p>
+${field('email','E-mail',{type:'email',ph:'Digite seu e-mail',ac:'email'})}
+<button class="bt bp" type="submit">Enviar instruções</button><a href="#/login" style="text-align:center">Voltar ao login</a></form>`}
+</div></div>`),
+  after(){
+    ui.rec=null;
+    const f=$('[data-form=rec]');if(!f)return;
+    f.addEventListener('submit',e=>{
+      e.preventDefault();const em=f.email.value.trim().toLowerCase();
+      if(!emailOk(em))return setErrors(f,{email:'Digite um e-mail válido.'},'');
+      const db=DB();let token=null;
+      if(db.users.some(u=>u.email===em)){token=hash(em+Date.now()+Math.random());db.resets[token]={email:em,exp:Date.now()+30*60000};saveDB(db)}
+      ui.rec={sent:1,email:em,token};render();
+    });
+  }};
+};
+views['nova-senha']=(q,parts)=>{
+  const tk=parts[1],db=DB(),r=db.resets[tk],ok=r&&r.exp>Date.now();
+  return{html:wrap('login',`<div style="display:flex;justify-content:center;padding:72px 24px 96px;flex:1"><div class="cd" style="width:100%;max-width:480px;padding:32px;align-self:flex-start">
+${ok?`<form data-form="nova" novalidate style="display:flex;flex-direction:column;gap:14px"><h1 tabindex="-1" style="margin:0;font:800 30px var(--fd)">Criar nova senha</h1>
+<p style="margin:0;color:var(--mut)">Conta: <b>${esc(r.email)}</b></p>
+${field('senha','Nova senha',{type:'password',ph:'Mínimo de 6 caracteres',ac:'new-password'})}
+${field('conf','Confirmar nova senha',{type:'password',ph:'Repita a senha',ac:'new-password'})}
+<button class="bt bp" type="submit">Salvar nova senha</button></form>`
+:`<h1 tabindex="-1" style="margin:0;font:800 30px var(--fd)">Link inválido ou expirado</h1><p style="margin:0;color:var(--mut)">Peça um novo link de recuperação.</p><a href="#/recuperar" class="bt">Recuperar senha</a>`}
+</div></div>`),
+  after(){const f=$('[data-form=nova]');if(!f)return;
+    f.addEventListener('submit',e=>{e.preventDefault();const d=formData(f),errs={};
+      if(d.senha.length<6)errs.senha='Use pelo menos 6 caracteres.';
+      if(d.senha!==d.conf)errs.conf='As senhas não coincidem.';
+      if(Object.keys(errs).length)return setErrors(f,errs,'');
+      const db=DB(),u=db.users.find(x=>x.email===r.email);u.pw=pwh(u.email,d.senha);delete db.resets[tk];saveDB(db);
+      ui.flash='Senha alterada. Entre com a nova senha.';ui.lastEmail=u.email;ui.role=u.role;location.hash='#/login';
+    });}};
+};
+
+/* ---- painel do responsável ---- */
+const SECOES={config:'Configurações',ajuda:'Ajuda e suporte',avaliar:'Avaliar o app',notif:'Central de notificações',ajudaapp:'Central de ajuda do aplicativo',escola:'Central da escola'};
+const ESCOLAS=[3,4,5].map(i=>({v:i,l:STOPS[i].n}));
+const EMBS=[0,1,2].map(i=>({v:i,l:STOPS[i].n}));
+
+function studentForm(first){
+  return`<form class="cd" data-form="aluno" novalidate><p class="t">${first?'Cadastre seu filho':'Cadastrar outro aluno'}</p>
+${first?'<p style="margin:0;color:var(--mut)">Informe a escola, a turma e o ponto de embarque para acompanhar o trajeto da Van 07 (Centro – Rota 3).</p>':''}
+<div class="g">${field('nome','Nome do aluno',{ph:'Digite o nome'})}${field('idade','Idade',{type:'number',ph:'Idade',extra:'min="3" max="18"'})}
+${field('escola','Escola',{select:ESCOLAS})}${field('turma','Turma',{ph:'Ex.: 4º ano B'})}${field('emb','Ponto de embarque',{select:EMBS})}</div>
+<p class="fe" data-summary role="alert" hidden></p>
+<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="bt" type="submit">Salvar aluno</button>${first?'':'<button type="button" class="bt bo" data-act="addstud">Cancelar</button>'}</div></form>`;
+}
+function paramSection(sec,u){
+  const S=sim(),studs=myStudents(u);
+  if(sec==='config')return`<div class="cd" id="sec"><p class="t">Configurações</p>
+<form data-form="conf" novalidate style="display:flex;flex-direction:column;gap:14px">
+<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><legend style="font-weight:700;margin-bottom:6px">Avisos que você quer receber</legend>
+${[['embarque','Embarque do aluno'],['chegada','Chegada à escola'],['atraso','Atrasos e mudanças de rota']].map(([k,l])=>`<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="${k}" ${u.prefs&&u.prefs[k]!==false?'checked':''} style="width:20px;height:20px;accent-color:var(--pri)"> ${l}</label>`).join('')}</fieldset>
+${field('tel','Telefone',{tel:1,val:u.tel})}${field('end','Endereço',{val:u.end})}
+<p class="fe" data-summary role="status" hidden></p>
+<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="bt bp" type="submit">Salvar alterações</button><button type="button" class="bt bo" data-act="delacc">Excluir minha conta</button></div></form></div>`;
+  if(sec==='ajuda')return`<div class="cd" id="sec"><p class="t">Ajuda e suporte</p><p style="margin:0">Fale com a nossa equipe pelo e-mail <a href="mailto:${CONTATO.suporte}">${CONTATO.suporte}</a>.</p><p style="margin:0;color:var(--mut)">Atendimento de segunda a sexta, das 6h às 18h.</p></div>`;
+  if(sec==='avaliar'){const rt=DB().ratings.find(r=>r.email===u.email);return`<form class="cd" id="sec" data-form="aval" novalidate><p class="t">Avaliar o app</p><p style="margin:0">Conte como está sendo sua experiência com a Rota Segura. Sua opinião nos ajuda a melhorar.</p>
+<fieldset class="stars" aria-label="Nota de 1 a 5">${[1,2,3,4,5].map(n=>`<input type="radio" name="nota" id="n${n}" value="${n}" ${rt&&rt.nota===n?'checked':''}><label for="n${n}" data-n="${n}" class="${rt&&rt.nota>=n?'on':''}" title="${n} de 5"><span class="sr">${n}</span>★</label>`).join('')}</fieldset>
+${field('com','Comentário (opcional)',{area:1,val:rt?rt.com:'',ph:'O que podemos melhorar?'})}
+<p class="fe" data-summary role="status" hidden></p><button class="bt" type="submit" style="align-self:flex-start">Enviar avaliação</button></form>`}
+  if(sec==='notif'){
+    const ev=events(S,studs);
+    return`<div class="cd" id="sec"><p class="t">Central de notificações</p><p style="margin:0;color:var(--mut)">Aqui aparecem os avisos de embarque, chegada e atrasos do transporte do seu filho.</p>
+<div id="nlist">${avisosHtml(ev,u)}</div></div>`}
+  if(sec==='ajudaapp')return`<div class="cd" id="sec"><p class="t">Central de ajuda do aplicativo</p><p style="margin:0;color:var(--mut)">Dúvidas sobre como acompanhar o transporte, atualizar seus dados ou recuperar a senha.</p>
+<details><summary>Como acompanho o transporte no mapa?</summary><p>Cadastre o aluno e abra “Acompanhar seu filho no mapa”. A posição da van aparece assim que o motorista inicia a rota.</p></details>
+<details><summary>Como atualizo meus dados?</summary><p>Abra o menu, entre em Configurações e altere telefone e endereço.</p></details>
+<details><summary>Esqueci minha senha. E agora?</summary><p>Na tela de login, use “Esqueci minha senha” e informe o e-mail da conta.</p></details>
+<details><summary>Quem vê a localização do meu filho?</summary><p>Apenas você, o motorista e a empresa responsáveis pela rota. Veja a <a href="#/privacidade">Política de privacidade</a>.</p></details></div>`;
+  if(sec==='escola'){
+    const sc=studs[0]?STOPS[studs[0].escola].n:'sua escola';
+    const my=DB().msgs.filter(m=>m.email===u.email).slice(-3).reverse();
+    return`<form class="cd" id="sec" data-form="escola" novalidate><p class="t">Central da escola</p><p style="margin:0">Aconteceu um imprevisto? Entre em contato com a escola para saber o que está acontecendo: <a href="tel:+552130001111">${CONTATO.escola}</a> – ${esc(sc)}.</p>
+${field('msg','Mensagem para a escola',{area:1,ph:'Ex.: meu filho vai faltar hoje.'})}
+<p class="fe" data-summary role="status" hidden></p><button class="bt" type="submit" style="align-self:flex-start">Registrar mensagem</button>
+${my.length?`<div style="display:flex;flex-direction:column;gap:6px"><b>Suas últimas mensagens</b>${my.map(m=>`<div class="demo" style="color:var(--ink)">${esc(m.msg)}<br><small>${esc(m.when)}</small></div>`).join('')}</div>`:''}</form>`}
+  return'';
+}
+function avisosHtml(ev,u){
+  const prefs=(u&&u.prefs)||{};
+  const list=ev.filter(e=>!e.pref||prefs[e.pref]!==false);
+  if(!list.length)return'<p style="margin:0;color:var(--mut)">Nenhum aviso por enquanto. Os avisos aparecem quando o motorista inicia a rota.</p>';
+  return list.map(e=>`<div class="st" style="align-items:flex-start"><span class="pill">${clock(T0+e.t)}</span><span>${esc(e.text)}</span></div>`).join('');
+}
+function weekHtml(S,stud){
+  const dow=new Date().getDay(),names=['Seg','Ter','Qua','Qui','Sex'],hoje=dow>=1&&dow<=5?dow-1:5;
+  const arrived=stud&&S.el!=null&&S.el>=STOPS[stud.escola].t;
+  return`<div class="wk">${names.map((n,i)=>{const c=i<hoje?'':i===hoje?(arrived?'':'cur'):'todo';const m=i<hoje||(i===hoje&&arrived)?'✓':i===hoje?'•':'';return`<div><i class="${c}">${m}</i><span>${n}</span></div>`}).join('')}</div>`;
+}
+/* avisos em tempo real (toast) para o responsável */
+function watch(u){
+  if(!u||u.role!=='resp')return;
+  const pr=u.prefs||{},ev=events(sim(),myStudents(u)).filter(x=>!x.pref||pr[x.pref]!==false);
+  if(lastEv>=0&&ev.length>lastEv&&ev[0])toast(ev[0].text);
+  lastEv=ev.length;
+}
+/* cartões ao vivo do painel do responsável */
+function liveParent(u,stud){
+  const S=sim(),ev=events(S,myStudents(u));
+  const e=stud.emb,d=stud.escola,st=studState(stud,S);
+  const prog=S.el==null?0:Math.min(100,Math.max(0,(S.el-STOPS[e].t)/(STOPS[d].t-STOPS[e].t)*100));
+  const mid=STOPS.map((s,i)=>i).filter(i=>i>=e&&i<=d);
+  const next=S.el==null?e:Math.min(d,Math.max(e,nextStop(S.el)));
+  const lbl=i=>i===e?`Embarque – ${STOPS[i].n}`:i===d?`Chegada – ${STOPS[i].n}`:(S.el!=null&&S.el>=STOPS[i].t?`Passou por ${STOPS[i].n}`:i===next?`Próxima parada – ${STOPS[i].n}`:`Parada – ${STOPS[i].n}`);
+  const status=S.el==null?'Aguardando saída da van':st==='done'?'Chegou à escola':st==='board'?'A caminho da escola':'Van a caminho do embarque';
+  const stl=i=>S.el==null?'todo':S.el>=STOPS[i].t?'done':i===next?'cur':'todo';
+  const phrase=S.el==null?'A van 07 ainda não saiu.':st==='done'?`${stud.nome} chegou à escola.`:st==='board'?`${stud.nome} está a caminho.`:`A van 07 está a caminho de ${stud.nome}.`;
+  return{status,phrase,
+   top:`<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><p class="t">Chegada prevista</p><div style="font:800 60px/1 var(--fd);color:var(--ptx)">${clock(T0+STOPS[d].t)}</div>${S.el!=null&&st!=='done'?`<span class="tm">Horário atual da simulação: ${clock(T0+S.el)} · sem atrasos</span>`:''}</div>${VAN(140)}</div>
+<div class="bar" role="progressbar" aria-label="Progresso do trajeto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(prog)}"><div style="width:${prog}%"></div></div>
+${mid.map(i=>{const s=stl(i);return`<div class="st"><b class="${s}">${s==='done'?'✓':s==='cur'?'•':''}</b><span style="flex:1;font-weight:${s==='cur'?800:500}">${esc(lbl(i))}</span><span class="tm">${clock(T0+STOPS[i].t)}</span></div>`}).join('')}
+${S.el==null?'<div class="ban in">A van 07 ainda não saiu. Previsão de saída: '+clock(T0)+'.</div>':''}
+<a href="#/mapa" class="bt">Acompanhar seu filho no mapa</a>`,
+   avisos:avisosHtml(ev,u),sig:S.phase+'|'+Math.floor((S.el||0)*2)+'|'+ev.length,week:weekHtml(S,stud)};
+}
+
+views.painel=(q,parts)=>{
+  const u=me(),studs=myStudents(u);
+  if(!studs.find(s=>s.id===ui.selStud))ui.selStud=studs[0]?studs[0].id:null;
+  const stud=studs.find(s=>s.id===ui.selStud),sec=parts[1];
+  const L=stud?liveParent(u,stud):null;
+  const secHtml=sec&&SECOES[sec]?paramSection(sec,u):'';
+  const body=`
+${ui.menu?`<div class="w" style="padding-top:16px"><nav class="cd menu" aria-label="Menu">${Object.keys(SECOES).map(k=>`<a class="mi" href="#/painel/${k}" data-act="closemenu">${SECOES[k]}</a>`).join('')}</nav></div>`:''}
+<div class="hd"><div class="w" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between">
+<div><h1 tabindex="-1">${stud?`Olá! <span id="hphrase">${esc(L.phrase)}</span>`:`Olá, ${esc(u.nome.split(' ')[0])}!`}</h1><p>Tudo sobre o trajeto de hoje e sobre o aluno em um só lugar.</p></div>
+${stud?`<span class="pill y" id="badge" style="font-size:16px;padding:10px 18px">${esc(L.status)}</span>`:''}</div></div>
+<div class="w gr"><div class="cl">
+${secHtml&&!stud?secHtml:''}
+${stud?`${studs.length>1?`<div class="cd" style="flex-direction:row;flex-wrap:wrap;gap:8px" role="tablist" aria-label="Alunos">${studs.map(s=>`<button class="bt bs ${s.id===stud.id?'bp':'bo'}" role="tab" aria-selected="${s.id===stud.id}" data-act="selstud" data-id="${s.id}">${esc(s.nome)}</button>`).join('')}</div>`:''}
+<div class="cd" id="ptop" style="border:3px solid var(--acc)">${L.top}</div>
+<div class="cd"><div style="display:flex;gap:16px;align-items:center"><div style="flex:none;width:68px;height:68px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font:800 30px var(--fd)" aria-hidden="true">${esc(stud.nome[0].toUpperCase())}</div><div><p class="t">Aluno</p><h2 style="margin:0;font:800 26px var(--fd)">${esc(stud.nome)}</h2></div></div>
+${[['Turma',stud.turma],['Turno','Manhã'],['Idade',stud.idade+' anos'],['Escola',STOPS[stud.escola].n],['Embarque',STOPS[stud.emb].n],['Desembarque',STOPS[stud.escola].n]].map(r=>`<div class="r"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('')}
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt bo bs" data-act="addstud">Cadastrar outro aluno</button><button class="bt bo bs" data-act="delstud" data-id="${stud.id}">Remover aluno</button></div></div>
+${ui.addStud?studentForm(false):''}
+<div class="cd"><p class="t">Esta semana</p><div id="pweek">${L.week}</div></div>`
+:studentForm(true)}
+</div><div class="cl">
+${secHtml&&stud?secHtml:''}
+<div class="cd"><p class="t">Transporte</p><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${VAN(140)}<div style="flex:1;min-width:160px"><h2 style="margin:0;font:800 22px var(--fd)">Van 07</h2><span style="color:var(--mut)">Mercedes-Benz Sprinter</span></div></div>
+<div class="r"><span>Placa</span><span>RJK-4C21</span></div><div class="r"><span>Motorista</span><span>Carlos Eduardo</span></div><div class="r"><span>Contato do motorista</span><span><a href="tel:+5521998765432">${CONTATO.motorista}</a></span></div></div>
+${stud?`<div class="cd"><p class="t">Avisos de hoje</p><div id="pavisos" style="display:flex;flex-direction:column;gap:14px">${L.avisos}</div></div>`:''}
+<div class="cd"><p class="t">Atalhos</p><a class="mi" style="background:var(--bg2)" href="#/painel/escola">Central da escola</a><a class="mi" style="background:var(--bg2)" href="#/painel/notif">Central de notificações</a></div>
+</div></div>`;
+  let last='';
+  return{html:wrap('painel',body),
+   after(){
+     if(sec&&SECOES[sec]){const el=$('#sec');el&&el.scrollIntoView({block:'start',behavior:'smooth'})}
+     bindForms(u);
+   },
+   tick(){
+     watch(u);
+     if(!stud)return;
+     const nl=liveParent(u,stud);if(nl.sig===last)return;last=nl.sig;
+     const set=(id,h)=>{const e=$(id);if(e&&e.innerHTML!==h)e.innerHTML=h};
+     set('#ptop',nl.top);set('#pavisos',nl.avisos);set('#pweek',nl.week);
+     const b=$('#badge');if(b)b.textContent=nl.status;
+     const hp=$('#hphrase');if(hp)hp.textContent=nl.phrase;
+     const nlist=$('#nlist');if(nlist)nlist.innerHTML=avisosHtml(events(sim(),myStudents(u)),u);
+   }};
+};
+function bindForms(u){
+  const fa=$('[data-form=aluno]');
+  if(fa)fa.addEventListener('submit',e=>{e.preventDefault();const d=formData(fa),errs={};
+    if(!d.nome.trim())errs.nome='Informe o nome do aluno.';
+    if(!(+d.idade>=3&&+d.idade<=18))errs.idade='Idade entre 3 e 18 anos.';
+    if(!d.turma.trim())errs.turma='Informe a turma.';
+    if(Object.keys(errs).length)return setErrors(fa,errs,'Preencha os campos destacados.');
+    const db=DB(),id='s'+Date.now();db.students.push({id,owner:u.email,nome:d.nome.trim(),idade:+d.idade,escola:+d.escola,turma:d.turma.trim(),emb:+d.emb});saveDB(db);ui.selStud=id;ui.addStud=false;lastEv=-1;render();
+  });
+  const fc=$('[data-form=conf]');
+  if(fc)fc.addEventListener('submit',e=>{e.preventDefault();const d=formData(fc),errs={};
+    if(digits(d.tel).length<10)errs.tel='Digite DDD e número.';if(!d.end.trim())errs.end='Informe o endereço.';
+    if(Object.keys(errs).length)return setErrors(fc,errs,'');
+    const db=DB(),x=db.users.find(w=>w.email===u.email);x.tel=d.tel;x.end=d.end.trim();x.prefs={embarque:!!d.embarque,chegada:!!d.chegada,atraso:!!d.atraso};saveDB(db);lastEv=-1;
+    setErrors(fc,{},'Alterações salvas.',1);
+  });
+  const fv=$('[data-form=aval]');
+  if(fv){fv.addEventListener('change',()=>{const n=+(fv.nota&&fv.nota.value||0);$$('.stars label',fv).forEach(l=>l.classList.toggle('on',+l.dataset.n<=n))});
+    fv.addEventListener('submit',e=>{e.preventDefault();const d=formData(fv);if(!d.nota)return setErrors(fv,{},'Escolha uma nota de 1 a 5.');
+      const db=DB();db.ratings=db.ratings.filter(r=>r.email!==u.email);db.ratings.push({email:u.email,nota:+d.nota,com:d.com.trim()});saveDB(db);setErrors(fv,{},'Obrigado pela sua avaliação!',1)})}
+  const fe=$('[data-form=escola]');
+  if(fe)fe.addEventListener('submit',e=>{e.preventDefault();const d=formData(fe);if(!d.msg.trim())return setErrors(fe,{msg:'Escreva uma mensagem.'},'');
+    const db=DB();db.msgs.push({email:u.email,msg:d.msg.trim(),when:new Date().toLocaleString('pt-BR')});saveDB(db);render();setTimeout(()=>{const s=$('[data-form=escola] [data-summary]');if(s){s.textContent='Mensagem registrada na Central da escola.';s.style.color='#14532D';s.hidden=false}},0)});
+}
+
+/* ---- painel do motorista ---- */
+function liveDriver(u){
+  const S=sim(),studs=DB().students.slice().sort((a,b)=>a.emb-b.emb);
+  const running=S.phase==='run',done=S.phase==='done',nx=nextStop(S.el);
+  const routeHtml=STOPS.map((s,i)=>{const c=S.el==null?(i===0?'cur':'todo'):stopState(S.el,i);return`<div class="st"><b class="${c}">${c==='done'?'✓':c==='cur'?'•':''}</b><span style="flex:1;font-weight:${c==='cur'?800:500}">${esc(s.n)}${i===0?' – embarque':''}</span><span class="tm">${clock(T0+s.t)}</span></div>`}).join('');
+  const alunos=studs.map(s=>{const st=studState(s,S);return`<div class="st"><b aria-hidden="true">${esc(s.nome[0].toUpperCase())}</b><span style="flex:1"><span style="font-weight:700">${esc(s.nome)}</span><br><span style="color:var(--mut);font-size:14px">${esc(s.turma)} – ${esc(STOPS[s.escola].n)}</span></span><span class="pill ${st==='board'?'y':''}">${st==='done'?'Entregue':st==='board'?'A bordo':'Aguardando'}</span></div>`}).join('');
+  return{sig:S.phase+'|'+Math.floor((S.el||0)*2),routeHtml,alunos,S,running,done,nx,
+   run:`<p class="t">${done?'Rota concluída':'Rota em andamento'}</p><div style="font:800 48px/1 var(--fd);color:var(--ptx)">${clock(T0+(S.el||0))}</div><span class="tm">Horário simulado (1 segundo = 1 minuto)</span>
+<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((S.el||0)/FIM*100)}"><div style="width:${(S.el||0)/FIM*100}%"></div></div>
+<p style="margin:0">${done?'A van chegou à última parada.':`Próxima parada: <b>${esc(STOPS[nx].n)}</b> às ${clock(T0+STOPS[nx].t)}`}</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap"><a class="bt" href="#/mapa">Ver mapa</a><button class="bt bo" data-act="endroute">${done?'Encerrar turno':'Encerrar rota'}</button></div>`};
+}
+views.motorista=()=>{
+  const u=me(),h=new Date().getHours(),sd=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  const L=liveDriver(u),chk=L.S.check;
+  const checklist=()=>`<div class="cd" id="dchk"><p class="t">Checklist antes de sair</p>${CHECK.map((t,i)=>{const on=(RT().check||[]).includes(i);return`<button class="mi ${on?'ok':''}" data-act="chk" data-i="${i}" aria-pressed="${on}"><b style="margin-right:10px;color:var(--ptx)">${on?'✓':'○'}</b>${t}</button>`}).join('')}
+<p style="margin:0;color:var(--mut);font-weight:600">${(RT().check||[]).length} de ${CHECK.length} itens conferidos</p>
+${(RT().check||[]).length===CHECK.length?'<button class="bt" data-act="start">Iniciar rota</button>':'<button class="bt" disabled>Conclua o checklist para iniciar</button>'}</div>`;
+  let last='';
+  const body=`
+<div class="hd"><div class="w" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between"><div><h1 tabindex="-1">${sd}, ${esc(u.nome.split(' ').slice(0,2).join(' '))}!</h1><p>Seu turno, veículo e rota de hoje foram definidos pela empresa.</p></div><span class="pill y" style="font-size:16px;padding:10px 18px">Início do turno: 06:30</span></div></div>
+<div class="w gr"><div class="cl">
+<div class="cd"><p class="t">Seu turno</p><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${VAN(140)}<div style="flex:1;min-width:160px"><h2 style="margin:0;font:800 22px var(--fd)">Van 07</h2><span style="color:var(--mut)">Mercedes-Benz Sprinter</span></div></div>
+${[['Início do turno','06:30'],['Placa','RJK-4C21'],['Rota','Centro – Rota 3'],['Definido por','Empresa (automático)']].map(r=>`<div class="r"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>
+<div id="dctl">${L.S.phase==='idle'?checklist():`<div class="cd">${L.run}</div>`}</div>
+</div><div class="cl">
+<div class="cd"><p class="t">Rota do dia – Centro</p><div id="droute" style="display:flex;flex-direction:column;gap:14px">${L.routeHtml}</div></div>
+<div class="cd"><p class="t">Alunos da rota</p><div id="dalunos" style="display:flex;flex-direction:column;gap:14px">${L.alunos}</div></div>
+<div class="cd" style="background:var(--warn)"><p class="t" style="color:var(--ink)">Aviso da empresa</p><p style="margin:0">Confira o checklist e inicie a rota no horário. Em caso de imprevisto, avise a central da empresa: <a href="tel:+552130000000">${CONTATO.empresa}</a>.</p></div>
+</div></div>`;
+  return{html:wrap('motorista',body),after(){},
+   tick(){const n=liveDriver(u);if(n.sig===last)return;last=n.sig;
+     const set=(id,h)=>{const e=$(id);if(e&&e.innerHTML!==h)e.innerHTML=h};
+     set('#droute',n.routeHtml);set('#dalunos',n.alunos);
+     if(n.S.phase!=='idle'){const c=$('#dctl');const h=`<div class="cd">${n.run}</div>`;if(c&&c.innerHTML!==h)c.innerHTML=h}
+     else if(!$('#dchk')){$('#dctl').innerHTML=checklist()}}};
+};
+
+/* ---- mapa ---- */
+views.mapa=()=>{
+  const u=me(),isMot=u.role==='mot',studs=isMot?[]:myStudents(u);
+  if(!isMot&&!studs.find(s=>s.id===ui.selStud))ui.selStud=studs[0]?studs[0].id:null;
+  const stud=studs.find(s=>s.id===ui.selStud);
+  const home=isMot?'#/motorista':'#/painel';
+  if(!isMot&&!stud)return{html:wrap('mapa',`<div class="hd"><div class="w"><h1 tabindex="-1">Acompanhar transporte</h1><p>Rota simulada no Centro do Rio de Janeiro.</p></div></div><div class="w gr"><div class="cd"><p class="t">Nenhum aluno cadastrado</p><p style="margin:0">Cadastre seu filho no painel para acompanhar a van no mapa.</p><a class="bt" href="${home}" style="align-self:flex-start">Ir para o painel</a></div></div>`),after(){}};
+  const pins=(isMot?[3,4,5]:[stud.escola]).map(i=>`<g transform="translate(${STOPS[i].x-470} ${STOPS[i].y-132})"><path d="M470 132L462 116A12 12 0 1 1 478 116Z" fill="#FF5A4F" stroke="#fff" stroke-width="2"/><circle cx="470" cy="105" r="4" fill="#fff"/></g>`).join('');
+  const dots=STOPS.map((s,i)=>s.school?'':`<circle data-dot="${i}" cx="${s.x}" cy="${s.y}" r="7" fill="#fff" stroke="#2F6FE4" stroke-width="3.5"/>`).join('')+STOPS.filter(s=>s.school).map(s=>`<circle cx="${s.x}" cy="${s.y}" r="3" fill="#2F6FE4"/>`).join('');
+  const info=()=>{
+    const S=sim();let status,eta,extra='';
+    if(isMot){status=S.phase==='idle'?'Rota não iniciada':S.phase==='done'?'Rota concluída':'Em rota';eta=clock(T0+STOPS[5].t);
+      extra=`<div class="r"><span>Próxima parada</span><span>${S.phase==='run'?esc(STOPS[nextStop(S.el)].n):'—'}</span></div><div class="r"><span>Alunos na rota</span><span>${DB().students.length}</span></div>`;}
+    else{const st=studState(stud,S);status=S.el==null?'Aguardando saída da van':st==='done'?'Chegou à escola':st==='board'?'A caminho da escola':'Van a caminho do embarque';eta=clock(T0+STOPS[stud.escola].t);
+      extra=`<div class="r"><span>Aluno</span><span>${esc(stud.nome)} – ${esc(stud.turma)}</span></div><div class="r"><span>Embarque</span><span>${esc(STOPS[stud.emb].n)}</span></div><div class="r"><span>Escola</span><span>${esc(STOPS[stud.escola].n)}</span></div>`;}
+    return`${VAN(130).replace('<svg ','<svg style="align-self:center" ')}<p class="t">Van 07 · Mercedes-Benz Sprinter</p>
+<div class="r"><span>Status</span><span style="color:var(--ptx)">${status}</span></div><div class="r"><span>Chegada prevista</span><span>${eta}</span></div><div class="r"><span>Horário simulado</span><span>${S.el==null?'—':clock(T0+S.el)}</span></div><div class="r"><span>Placa</span><span>RJK-4C21</span></div><div class="r"><span>Motorista</span><span>Carlos Eduardo</span></div>${extra}
+${S.el==null?`<div class="ban in">${isMot?'Inicie a rota pelo seu painel para a van começar a se mover.':'A van ainda não saiu. A localização aparece aqui assim que o motorista iniciar a rota.'}</div>`:''}
+${isMot&&S.phase!=='idle'?'<button class="bt bo bs" data-act="endroute">Encerrar rota</button>':''}`;
+  };
+  const body=`<div class="hd"><div class="w"><h1 tabindex="-1">Acompanhar transporte</h1><p>Rota simulada no Centro do Rio de Janeiro.</p></div></div>
+<div class="w gr"><div class="cd" style="padding:12px">
+${studs.length>1?`<div style="display:flex;gap:8px;flex-wrap:wrap">${studs.map(s=>`<button class="bt bs ${s.id===stud.id?'bp':'bo'}" data-act="selstud" data-id="${s.id}">${esc(s.nome)}</button>`).join('')}</div>`:''}
+<svg id="map" viewBox="0 0 700 460" role="img" aria-label="Mapa do Centro do Rio de Janeiro com a rota da van escolar da Central do Brasil até os colégios" style="width:100%;border-radius:16px;display:block">
+<defs><pattern id="bl" width="22" height="16" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="17" height="11" rx="2" fill="#DCE4F0"/></pattern>
+<path id="vg" d="M0 330C150 310 300 300 460 290S640 270 700 262"/><path id="rb" d="M346 120C356 190 336 250 372 296S396 400 410 460"/><path id="ra" d="M0 100C140 125 260 110 380 124S600 150 700 144"/></defs>
+<rect width="700" height="460" fill="#EEF2F8"/><rect width="700" height="460" fill="url(#bl)"/>
+<path d="M0 0H700V118C600 126 540 100 420 96C280 92 140 84 0 78Z" fill="#BFE0F5"/>
+<ellipse cx="110" cy="240" rx="52" ry="30" fill="#CDE8CF"/><ellipse cx="440" cy="400" rx="62" ry="32" fill="#CDE8CF"/>
+<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M60 130C70 200 50 260 70 330"/><path d="M180 126C190 200 175 260 190 312"/><path d="M250 120C262 190 240 240 262 305"/><path d="M460 130C470 190 450 240 468 290"/><path d="M560 140C570 200 550 250 575 275"/><path d="M0 400C120 380 240 395 372 372S600 360 700 372"/><path d="M80 330C90 380 70 420 90 460"/><path d="M250 305C260 360 240 410 262 460"/><path d="M470 290C480 350 460 400 485 460"/><path d="M560 270C575 330 555 400 580 460"/></g>
+<g fill="none"><use href="#vg" stroke="#CBD5E3" stroke-width="19"/><use href="#rb" stroke="#CBD5E3" stroke-width="19"/><use href="#ra" stroke="#CBD5E3" stroke-width="19"/><use href="#vg" stroke="#fff" stroke-width="14"/><use href="#rb" stroke="#fff" stroke-width="14"/><use href="#ra" stroke="#fff" stroke-width="14"/></g>
+<path d="${ROUTE_D}" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${ROUTE_D}" fill="none" stroke="#9DB9E8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="done" d="${ROUTE_D}" fill="none" stroke="#2F6FE4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 9999"/>
+<g>${dots}</g>${pins}
+<g id="van" transform="translate(116 296) scale(.85)">${VANG}</g>
+<g class="lb"><text x="500" y="58" style="fill:#1F5C8E;font-style:italic">Baía de Guanabara</text><text x="96" y="352">Central do Brasil</text><text x="196" y="342" style="font-weight:500;font-style:italic">Av. Pres. Vargas</text><text x="384" y="318">Candelária</text><text x="368" y="238" style="font-weight:500;font-style:italic">Av. Rio Branco</text><text x="396" y="112">Praça Mauá</text><text x="486" y="100">Colégio São Bento</text><text x="520" y="170">Pedro II</text><text x="598" y="130">Amaro Cavalcanti</text><text x="90" y="140" style="font-weight:500;font-style:italic">Av. Rodrigues Alves</text><text x="404" y="404">Cinelândia</text><text x="66" y="244">Campo de Santana</text><text x="270" y="430">Lapa</text></g>
+</svg></div>
+<div class="cd" id="minfo">${info()}</div></div>`;
+  let last='',svgPos='';
+  const paint=()=>{
+    const S=sim(),g=geo(),p=g.at(S.el||0);
+    const v=$('#van');if(v)v.setAttribute('transform',`translate(${(p.x-34).toFixed(1)} ${(p.y-24).toFixed(1)}) scale(.85)`);
+    const d=$('#done');if(d)d.setAttribute('stroke-dasharray',`${S.el==null?0:p.len.toFixed(1)} 9999`);
+    $$('[data-dot]').forEach(c=>{const i=+c.dataset.dot;c.setAttribute('fill',S.el!=null&&S.el>=STOPS[i].t?'#2F6FE4':'#fff')});
+  };
+  return{html:wrap('mapa',body),after(){paint()},
+   tick(){paint();watch(u);const S=sim(),sg=S.phase+'|'+Math.floor(S.el||0);if(sg===last)return;last=sg;const i=$('#minfo');if(i)i.innerHTML=info()}};
+};
+
+/* ---- páginas legais ---- */
+views.privacidade=()=>({html:wrap('',`<div class="hd"><div class="w"><h1 tabindex="-1">Política de privacidade</h1><p>Como a Rota Segura trata os dados de responsáveis, motoristas e alunos.</p></div></div>
+<div class="w" style="margin-top:-56px;padding-bottom:48px"><article class="cd legal" style="padding:32px">
+<div class="ban in">Texto-modelo para o protótipo. Antes de publicar o serviço, ele deve ser revisado por um profissional jurídico.</div>
+<h2>1. Quais dados coletamos</h2><p>Nome, e-mail, CPF, telefone, endereço e cidade de responsáveis e motoristas; nome, idade, turma, escola e ponto de embarque dos alunos; e a posição do veículo durante a rota.</p>
+<h2>2. Para que usamos</h2><p>Somente para acompanhar o transporte escolar: mostrar a posição da van, calcular a chegada prevista e enviar avisos de embarque, chegada e atrasos.</p>
+<h2>3. Quem pode ver a localização</h2><p>Apenas o responsável cadastrado para o aluno, o motorista da rota e a empresa de transporte. A localização não é pública e exige login.</p>
+<h2>4. Dados de crianças</h2><p>Os dados dos alunos são tratados no melhor interesse da criança, com o consentimento do responsável (LGPD, art. 14), e não são usados para publicidade.</p>
+<h2>5. Seus direitos</h2><p>Você pode confirmar, corrigir, exportar e excluir seus dados. A exclusão da conta está em Configurações, no painel do responsável.</p>
+<h2>6. Guarda e segurança</h2><p>Neste protótipo, os dados ficam apenas no navegador do usuário. Em produção, devem ser guardados em servidor com criptografia e controle de acesso.</p>
+<h2>7. Contato</h2><p>Dúvidas sobre privacidade: <a href="mailto:${CONTATO.email}">${CONTATO.email}</a>.</p>
+</article></div>`),after(){}});
+views.termos=()=>({html:wrap('',`<div class="hd"><div class="w"><h1 tabindex="-1">Termos de uso</h1><p>Regras para usar a Rota Segura.</p></div></div>
+<div class="w" style="margin-top:-56px;padding-bottom:48px"><article class="cd legal" style="padding:32px">
+<div class="ban in">Texto-modelo para o protótipo. Antes de publicar o serviço, ele deve ser revisado por um profissional jurídico.</div>
+<h2>1. O serviço</h2><p>A Rota Segura permite acompanhar a posição de veículos de transporte escolar e receber avisos sobre o trajeto de cada aluno.</p>
+<h2>2. Cadastro</h2><p>Você deve informar dados verdadeiros e manter sua senha em sigilo. Cada conta é pessoal e intransferível.</p>
+<h2>3. Responsáveis</h2><p>Só cadastre alunos pelos quais você é legalmente responsável. Você responde pela veracidade dessas informações.</p>
+<h2>4. Motoristas</h2><p>O motorista deve conferir o checklist de segurança antes de iniciar a rota e manter o compartilhamento de localização ativo durante o trajeto.</p>
+<h2>5. Limites do serviço</h2><p>A chegada prevista é uma estimativa e pode variar com o trânsito. O app não substitui o contato direto com a escola ou com a empresa em caso de emergência.</p>
+<h2>6. Uso adequado</h2><p>É proibido compartilhar a localização de veículos ou de crianças com quem não esteja autorizado, ou tentar acessar contas de terceiros.</p>
+<h2>7. Contato</h2><p><a href="mailto:${CONTATO.email}">${CONTATO.email}</a></p>
+</article></div>`),after(){}});
+
+/* ---------- roteador ---------- */
+function parse(){const raw=location.hash.replace(/^#\/?/,'');const [path,qs]=raw.split('?');return{parts:path.split('/').filter(Boolean),q:new URLSearchParams(qs||'')}}
+let prevKey='';
+function render(){
+  const {parts,q}=parse(),name=parts[0]||'home',u=me();
+  let go=null;
+  if(!views[name])go='#/';
+  else if(['painel','motorista','mapa'].includes(name)&&!u)go='#/login?next='+(name==='mapa'?'mapa':'');
+  else if(name==='painel'&&u.role==='mot')go='#/motorista';
+  else if(name==='motorista'&&u.role==='resp')go='#/painel';
+  else if(['login','criar-conta','cadastro'].includes(name)&&u)go=u.role==='mot'?'#/motorista':'#/painel';
+  if(go==='#/login?next=')go='#/login';
+  if(go){if(location.hash!==go)location.hash=go;else{history.replaceState(null,'',go)}return}
+  if(name==='login'&&q.get('next')==null&&!ui.role)ui.role='resp';
+  const v=views[name](q,parts);
+  app.innerHTML=v.html;cur=v;
+  const key=name+'/'+(parts[1]||'');
+  document.title=({home:'Rota Segura – transporte escolar em tempo real',login:'Login – Rota Segura',painel:'Painel do responsável – Rota Segura',motorista:'Painel do motorista – Rota Segura',mapa:'Acompanhar transporte – Rota Segura'}[name])||'Rota Segura';
+  v.after&&v.after();
+  if(key!==prevKey&&!(name==='painel'&&parts[1])){window.scrollTo(0,0);const h=$('h1[tabindex]');h&&h.focus({preventScroll:true})}
+  prevKey=key;
+  if(v.tick)v.tick();
+}
+window.addEventListener('hashchange',()=>{ui.addStud=false;ui.menu=false;render()});
+window.addEventListener('storage',e=>{if(e.key===RK||e.key===DBK){if(cur.tick)cur.tick()}});
+setInterval(()=>{try{cur.tick&&cur.tick()}catch(e){console.error(e)}},500);
+
+/* ---------- eventos ---------- */
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset||!t.dataset.mask)return;
+  t.value=t.dataset.mask==='cpf'?maskCpf(t.value):maskTel(t.value);
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,u=me();
+  if(a==='settings'){cfgOpener=b;openCfg(true);return}
+  if(a==='cfgclose'){openCfg(false);return}
+  if(a==='theme'){const c=cfg();c.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';store.set(CFG_K,c);applyCfg();return}
+  if(a==='cfgset'||a==='cfgreset'){const c=a==='cfgset'?cfg():{};if(a==='cfgset')c[b.dataset.k]=b.dataset.v;store.set(CFG_K,c);applyCfg();sp.innerHTML=cfgHtml();const n=a==='cfgset'?sp.querySelector('[data-k="'+b.dataset.k+'"][data-v="'+b.dataset.v+'"]'):sp.querySelector('[data-act=cfgreset]');n&&n.focus();return}
+  if(a==='como'){e.preventDefault();const s=$('#como');s&&s.scrollIntoView({behavior:'smooth'});return}
+  if(a==='sair'){sess.set(SK,null);ui.menu=false;ui.selStud=null;lastEv=-1;setTimeout(render,0);return}
+  if(a==='menu'){ui.menu=!ui.menu;render();return}
+  if(a==='closemenu'){ui.menu=false;return}
+  if(a==='role'){ui.role=b.dataset.v;render();return}
+  if(a==='demo'){const f=$('[data-form=login]');f.email.value=ui.role==='mot'?'motorista@demo.com':'responsavel@demo.com';f.senha.value='123456';ui.lastEmail=f.email.value;return}
+  if(a==='cpfdemo'){const i=$('[name=cpf]');i.value='529.982.247-25';i.focus();return}
+  if(a==='openmail'){location.hash='#/nova-senha/'+b.dataset.t;return}
+  if(a==='selstud'){ui.selStud=b.dataset.id;render();return}
+  if(a==='addstud'){ui.addStud=!ui.addStud;render();return}
+  if(a==='delstud'){if(confirm('Remover este aluno?')){const db=DB();db.students=db.students.filter(s=>s.id!==b.dataset.id);saveDB(db);ui.selStud=null;lastEv=-1;render()}return}
+  if(a==='delacc'){if(confirm('Excluir sua conta e os dados dos seus alunos? Esta ação não pode ser desfeita.')){const db=DB();db.users=db.users.filter(x=>x.email!==u.email);db.students=db.students.filter(s=>s.owner!==u.email);saveDB(db);sess.set(SK,null);ui.flash='Conta excluída.';location.hash='#/login';render()}return}
+  if(a==='chk'){const c=new Set(RT().check||[]),i=+b.dataset.i;c.has(i)?c.delete(i):c.add(i);setCheck([...c]);render();return}
+  if(a==='start'){if((RT().check||[]).length===CHECK.length){startRoute();location.hash='#/mapa'}return}
+  if(a==='endroute'){endRoute();render();return}
+});
+if(!location.hash)history.replaceState(null,'','#/');
+render();
+})();
+</script>
+</body>
+</html>
